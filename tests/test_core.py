@@ -22,13 +22,13 @@ from student_5 import image_filtering as s5_img
 from student_6 import image_denoising as s6_denoise
 
 
-def test_dtft_vectorized_matches_loop() -> None:
+def test_dtft_loop_matches_fft() -> None:
     n, x = s1_dtft.generate_signal()
-    w = np.linspace(-np.pi, np.pi, 400)
+    N = len(x)
+    w = 2 * np.pi * np.arange(N) / N
     X_loop = s1_dtft.dtft(x, n, w)
-    X_vec = s1_dtft.dtft_vectorized(x, n, w)
-
-    assert np.allclose(X_vec, X_loop)
+    X_fft = np.fft.fft(x)
+    assert np.allclose(X_loop, X_fft)
 
 
 def test_convolution_time_equals_frequency() -> None:
