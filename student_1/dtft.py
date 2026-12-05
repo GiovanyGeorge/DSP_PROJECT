@@ -42,11 +42,20 @@ def generate_signal(
 
 
 def dtft(x: np.ndarray, n: np.ndarray, w: np.ndarray) -> np.ndarray:
-    """Compute the Discrete-Time Fourier Transform (vectorized).
+    """Compute the Discrete-Time Fourier Transform from its defining equation using loops.
 
     Math:
         X(w) = sum_{n} x[n] * exp(-j * w * n)
     """
+    X = np.zeros(len(w), dtype=complex)
+    for k in range(len(w)):
+        for i in range(len(n)):
+            X[k] += x[i] * np.exp(-1j * w[k] * n[i])
+    return X
+
+
+def dtft_vectorized(x: np.ndarray, n: np.ndarray, w: np.ndarray) -> np.ndarray:
+    """Vectorized DTFT helper (extra, matches the loop-based dtft)."""
     return np.exp(-1j * np.outer(w, n)) @ x
 
 
@@ -71,13 +80,18 @@ def run(show: bool = True) -> None:
     plt.subplot(3, 1, 1)
     plt.stem(n, x)
     plt.title("Signal x[n]")
+    plt.xlabel("Sample n")
+    plt.ylabel("Amplitude")
     plt.subplot(3, 1, 2)
     plt.plot(w, mag)
     plt.title("DTFT magnitude")
+    plt.xlabel("w (rad/sample)")
+    plt.ylabel("|X(w)|")
     plt.subplot(3, 1, 3)
     plt.plot(w, np.angle(X))
     plt.title("DTFT phase")
     plt.xlabel("w (rad/sample)")
+    plt.ylabel("Phase (rad)")
     plt.tight_layout()
 
     fig.savefig(PLOTS_DIR / "student_1_dtft.png", dpi=150, bbox_inches="tight")

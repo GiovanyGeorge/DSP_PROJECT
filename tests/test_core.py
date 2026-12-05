@@ -25,12 +25,8 @@ from student_6 import image_denoising as s6_denoise
 def test_dtft_vectorized_matches_loop() -> None:
     n, x = s1_dtft.generate_signal()
     w = np.linspace(-np.pi, np.pi, 400)
-    X_vec = s1_dtft.dtft(x, n, w)
-
-    X_loop = np.zeros(len(w), dtype=complex)
-    for k in range(len(w)):
-        for i in range(len(n)):
-            X_loop[k] += x[i] * np.exp(-1j * w[k] * n[i])
+    X_loop = s1_dtft.dtft(x, n, w)
+    X_vec = s1_dtft.dtft_vectorized(x, n, w)
 
     assert np.allclose(X_vec, X_loop)
 

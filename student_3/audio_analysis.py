@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import os
 import sys
+import warnings
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 from scipy.io import wavfile
+from scipy.io.wavfile import WavFileWarning
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
@@ -40,7 +42,9 @@ def load_audio(path: str | Path | None) -> tuple[int, np.ndarray]:
     if not path or not os.path.exists(path):
         return synthetic_audio()
 
-    fs, audio = wavfile.read(str(path))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", WavFileWarning)
+        fs, audio = wavfile.read(str(path))
     audio = audio.astype(float)
     if audio.ndim > 1:
         audio = audio[:, 0]
@@ -102,17 +106,25 @@ def run(show: bool = True) -> None:
     plt.subplot(2, 2, 1)
     plt.plot(t, audio)
     plt.title("Clean waveform")
+    plt.xlabel("Time (s)")
+    plt.ylabel("Amplitude")
     plt.subplot(2, 2, 2)
     plt.plot(t, noisy)
     plt.title("Noisy waveform")
+    plt.xlabel("Time (s)")
+    plt.ylabel("Amplitude")
     plt.subplot(2, 2, 3)
     plt.plot(f, S_clean)
     plt.xlim(0, 500)
     plt.title("Clean spectrum")
+    plt.xlabel("Frequency (Hz)")
+    plt.ylabel("Magnitude")
     plt.subplot(2, 2, 4)
     plt.plot(f, S_noisy)
     plt.xlim(0, 500)
     plt.title("Noisy spectrum")
+    plt.xlabel("Frequency (Hz)")
+    plt.ylabel("Magnitude")
     plt.tight_layout()
 
     fig.savefig(PLOTS_DIR / "student_3_audio_analysis.png", dpi=150, bbox_inches="tight")

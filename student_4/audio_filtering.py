@@ -100,7 +100,9 @@ def run(show: bool = True) -> None:
 
     filtered = apply_notch(noisy, b, a)
     out_wav = OUTPUTS_DIR / "filtered_audio.wav"
+    noisy_wav = OUTPUTS_DIR / "noisy_audio.wav"
     save_wav(out_wav, fs, filtered)
+    save_wav(noisy_wav, fs, noisy)
 
     f, S_noisy = spectrum(noisy, fs)
     _, S_filt = spectrum(filtered, fs)
@@ -110,10 +112,14 @@ def run(show: bool = True) -> None:
     plt.plot(f, S_noisy)
     plt.xlim(0, 500)
     plt.title("Before notch")
+    plt.xlabel("Frequency (Hz)")
+    plt.ylabel("Magnitude")
     plt.subplot(2, 1, 2)
     plt.plot(f, S_filt)
     plt.xlim(0, 500)
     plt.title("After notch")
+    plt.xlabel("Frequency (Hz)")
+    plt.ylabel("Magnitude")
     plt.tight_layout()
 
     fig.savefig(PLOTS_DIR / "student_4_audio_filtering.png", dpi=150, bbox_inches="tight")

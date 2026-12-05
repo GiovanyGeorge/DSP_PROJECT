@@ -18,6 +18,7 @@ A modular Digital Signal Processing (DSP) course project organized into six stan
 ```text
 dsp_project/
 ├── common.py                       # Shared project paths and output directory helper
+├── run_all.py                      # Single entry point to run Students 1-6 in order
 ├── requirements.txt                # Python package dependencies
 ├── README.md                       # Project documentation
 ├── data/                           # Input media assets
@@ -47,6 +48,7 @@ dsp_project/
 │   └── ui/                         # Main window, styles, shared widgets, 6 tab views
 ├── outputs/                        # Generated deliverables
 │   ├── filtered_audio.wav          # Notch-filtered audio (Student 4)
+│   ├── noisy_audio.wav             # Noisy audio for listening comparison (Student 4)
 │   ├── restored_image.png          # Denoised image (Student 6)
 │   └── plots/                      # Saved PNG figures (Students 1-6)
 └── tests/                          # Automated unit and UI stress tests
@@ -66,7 +68,13 @@ Main libraries (`requirements.txt`): `PyQt5`, `numpy`, `scipy`, `matplotlib`, `o
 
 ## How to Run
 
-Run all commands from the project root:
+Run the complete project (Students 1-6) in one command:
+
+```bash
+python run_all.py
+```
+
+Or run individual modules from the project root:
 
 ```bash
 python student_1/dtft.py
@@ -179,6 +187,7 @@ Random Gaussian noise in `student_1/dtft.py` uses a fixed `np.random.RandomState
 | `outputs/plots/student_3_audio_analysis.png` | Clean/noisy waveforms and spectra | Student 3 |
 | `outputs/plots/student_4_audio_filtering.png` | Audio spectrum before and after notch filtering | Student 4 |
 | `outputs/filtered_audio.wav` | Normalized 16-bit PCM filtered audio | Student 4 |
+| `outputs/noisy_audio.wav` | Normalized 16-bit PCM noisy audio (for listening comparison) | Student 4 |
 | `outputs/plots/student_5_image_filtering.png` | Original, 2D log spectrum, low-pass, high-pass | Student 5 |
 | `outputs/plots/student_6_image_denoising.png` | Original, noisy, restored, spectrum, mask, error | Student 6 |
 | `outputs/restored_image.png` | Denoised grayscale image | Student 6 |
