@@ -25,7 +25,6 @@ def generate_signal(
     seed: int | None = 0,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Generate a two-tone sinusoidal signal with additive white Gaussian noise.
-
     Math:
         x[n] = sin(2 * pi * f1 * n / fs) + a2 * sin(2 * pi * f2 * n / fs) + w[n]
         where n = 0, 1, ..., N - 1 and w[n] ~ N(0, noise_std^2).
@@ -52,11 +51,6 @@ def dtft(x: np.ndarray, n: np.ndarray, w: np.ndarray) -> np.ndarray:
         for i in range(len(n)):
             X[k] += x[i] * np.exp(-1j * w[k] * n[i])
     return X
-
-
-def dtft_vectorized(x: np.ndarray, n: np.ndarray, w: np.ndarray) -> np.ndarray:
-    """Vectorized DTFT helper (extra, matches the loop-based dtft)."""
-    return np.exp(-1j * np.outer(w, n)) @ x
 
 
 def run(show: bool = True) -> None:

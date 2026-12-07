@@ -1,92 +1,127 @@
 """Student 2: Linear convolution (time vs frequency domain) and first-order IIR difference equation."""
 
-from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-import matplotlib.pyplot as plt
 import numpy as np
+import matplotlib.pyplot as plt
+from pathlib import Path
+from scipy.signal import lfilter
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+def convolution_and_systems(x, output, kernel=None):
 
-from common import PLOTS_DIR, ensure_output_dirs
-from student_1.dtft import generate_signal
+    # 1. Validate Input Signal
+    x = np.asarray(x, dtype=float)
 
+    if x.ndim != 1 or len(x) == 0:
+        raise ValueError("Input signal must be a non-empty 1D array.")
 
-def moving_average(
-    x: np.ndarray, M: int
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, bool]:
-    """Apply an M-point moving-average filter in both time and frequency domains.
+    if not np.all(np.isfinite(x)):
+        raise ValueError("Input signal contains invalid values.")
 
-    Math:
-        h[n] = 1 / M  for 0 <= n < M
-        y_time[n] = (x * h)[n] = sum_{k=0}^{M-1} h[k] * x[n - k]
-        Y(k) = FFT_N(x) * FFT_N(h),  N = len(x) + len(h) - 1
-        y_freq[n] = Re(IFFT_N(Y(k)))
-    """
-    h = np.ones(M, dtype=float) / M
-    y_time = np.convolve(x, h)
-    N = len(x) + len(h) - 1
-    y_freq = np.fft.ifft(np.fft.fft(x, N) * np.fft.fft(h, N)).real
-    match = bool(np.allclose(y_time, y_freq))
-    return h, y_time, y_freq, match
+    # 2. Moving Average Filter / Impulse Response
+    h = np.ones(5) / 5 if kernel is None else np.asarray(kernel, dtype=float)
 
+    if h.ndim != 1 or len(h) == 0:
+        raise ValueError("Kernel must be a non-empty 1D array.")
 
-def difference_equation(x: np.ndarray, a: float) -> tuple[np.ndarray, bool]:
-    """Evaluate the first-order IIR difference equation.
+    if not np.all(np.isfinite(h)):
+        raise ValueError("Kernel contains invalid values.")
 
-    Math:
-        y[n] = a * y[n - 1] + x[n],  with y[-1] = 0
-        Transfer function: H(z) = 1 / (1 - a * z^{-1}), pole at z = a.
-        BIBO stable iff |a| < 1.
-    """
-    y = np.zeros(len(x), dtype=float)
-    for i in range(len(x)):
-        y[i] = x[i] + (a * y[i - 1] if i > 0 else 0.0)
-    is_stable = bool(abs(a) < 1.0)
-    return y, is_stable
+    print("Impulse Response h[n]:", h)
 
+    # 3. Time Domain Linear Convolution (Scratch)
+    # y_time = np.zeros(len(x) + len(h) - 1)
 
-def run(show: bool = True) -> None:
-    """Execute Student 2's convolution & difference equation demo, print metrics, and save plot."""
-    ensure_output_dirs()
-    _, x = generate_signal()
-    _, y_time, y_freq, match = moving_average(x, M=5)
-    print("Convolution: time vs frequency match:", match)
+    # for n in range(len(y_time)):
+    #     for k in range(len(h)):
+    #         if 0 <= n - k < len(x):
+    #             y_time[n] += h[k] * x[n - k] 
+    y_time = np.convolve(x, h, mode="full")
 
-    a_coef = 0.9
-    y_diff, is_stable = difference_equation(x, a=a_coef)
-    print(f"Difference equation (a={a_coef}): BIBO stable = {is_stable}")
+    # 4. Frequency Domain Convolution (FFT)
+    # Zero-padding ensures Linear Convolution
+    length = len(x) + len(h) - 1
 
-    fig = plt.figure("Student 2 - Convolution")
-    plt.subplot(3, 1, 1)
-    plt.plot(x)
-    plt.title("Input x[n]")
-    plt.xlabel("Sample n")
-    plt.ylabel("Amplitude")
-    plt.subplot(3, 1, 2)
-    plt.plot(y_time, label="time domain")
-    plt.plot(y_freq, "--", label="freq domain")
-    plt.legend()
-    plt.title("Moving average output")
-    plt.xlabel("Sample n")
-    plt.ylabel("Amplitude")
-    plt.subplot(3, 1, 3)
-    plt.plot(y_diff)
-    plt.title(f"y[n] = {a_coef}*y[n-1] + x[n]")
-    plt.xlabel("Sample n")
-    plt.ylabel("Amplitude")
-    plt.tight_layout()
+    X = np.fft.rfft(x, n=length)
+    H = np.fft.rfft(h, n=length)
 
-    fig.savefig(PLOTS_DIR / "student_2_convolution.png", dpi=150, bbox_inches="tight")
-    if show:
-        plt.show()
-    else:
-        plt.close(fig)
+    y_freq = np.fft.irfft(X * H, n=length)
 
+    # 5. Compare Both Convolution Results
+    error = np.max(np.abs(y_time - y_freq))
+    match = np.allclose(y_time, y_freq)
 
-if __name__ == "__main__":
-    run()
+    print("\nConvolution Comparison")
+    print("Time Domain Result:", y_time)
+    print("Frequency Domain Result:", y_freq)
+    print("Maximum Error:", error)
+    print("Results Match:", match)
+
+    # 6. First-Order Difference Equation
+    # y[n] = 0.20*x[n] + 0.80*y[n-1]
+
+    b = 0.20
+    a = 0.80
+
+    # y_recursive = np.zeros(len(x))
+
+    # for n in range(len(x)):
+    #     if n == 0:
+    #         y_recursive[n] = b * x[n]
+    #     else:
+    #         y_recursive[n] = (
+    #             b * x[n] + a * y_recursive[n - 1]
+    #         )
+    y_recursive = lfilter([b], [1, -a], x)
+
+    # 7. Stability Test
+    is_stable = abs(a) < 1
+
+    print("\nDifference Equation")
+    print(f"Equation: y[n] = {b}x[n] + {a}y[n-1]")
+    print("Recursive Output:", y_recursive)
+    print("System Stable:", is_stable)
+
+    # 8. Plot Results
+    fig, axes = plt.subplots(
+        2, 1,
+        figsize=(9, 6),
+        layout="constrained"
+    )
+
+    axes[0].plot(x, color="0.7", label="Input")
+    axes[0].plot(y_time, label="Linear Convolution")
+    axes[0].plot(y_freq, "--", label="FFT Multiplication")
+
+    title = (
+        "5-Point Moving Average"
+        if kernel is None
+        else f"Custom Kernel ({len(h)} taps)"
+    )
+
+    axes[0].set_title(
+        f"{title}: Maximum Error = {error:.2e}"
+    )
+
+    axes[1].plot(x, color="0.7", label="Input")
+    axes[1].plot(
+        y_recursive,
+        label="First-Order Difference Equation"
+    )
+
+    axes[1].set_title(
+        f"Difference Equation: y[n] = {b}x[n] + {a}y[n-1]"
+    )
+
+    for ax in axes:
+        ax.set(xlabel="Sample n", ylabel="Amplitude")
+        ax.legend()
+        ax.grid(True)
+
+    # 9. Save Plot
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+
+    fig.savefig(output / "02_convolution.png", dpi=150)
+    plt.close(fig)
+
+    return error, y_time
