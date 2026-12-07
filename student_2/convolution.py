@@ -5,6 +5,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path
 from scipy.signal import lfilter
+from student_1 import generate_signal
 
 def convolution_and_systems(x, output, kernel=None):
 
@@ -125,3 +126,11 @@ def convolution_and_systems(x, output, kernel=None):
     plt.close(fig)
 
     return error, y_time
+if __name__ == "__main__":
+
+    n, x = generate_signal()
+
+    error, y_time = convolution_and_systems(
+        x,
+        output="outputs"
+    )
