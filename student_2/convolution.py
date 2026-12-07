@@ -1,11 +1,18 @@
 """Student 2: Linear convolution (time vs frequency domain) and first-order IIR difference equation."""
 
 
+import sys
+from pathlib import Path
+
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
 from scipy.signal import lfilter
-from student_1 import generate_signal
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from student_1.dtft import generate_signal
 
 def convolution_and_systems(x, output, kernel=None):
 
