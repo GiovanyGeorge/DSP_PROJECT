@@ -33,11 +33,7 @@ def add_periodic_noise(
 def notch_mask(
     shape: tuple[int, int], peaks: list[tuple[int, int]], radius: float
 ) -> np.ndarray:
-    """Create a 2D notch-reject mask (1 = keep, 0 = remove) around frequency offsets (u, v).
-
-    Math:
-        H(u, v) = 0 if (u - (cx + u_k))^2 + (v - (cy + v_k))^2 <= radius^2 for any peak k, else 1
-    """
+    
     rows, cols = shape
     Y, X = np.mgrid[:rows, :cols]
     cy, cx = rows // 2, cols // 2
@@ -52,12 +48,7 @@ def notch_mask(
 def auto_detect_noise_peaks(
     Fn: np.ndarray, exclude_dc_radius: int = 10, k: int = 1
 ) -> list[tuple[int, int]]:
-    """Find the strongest k symmetric peak pairs (u, v) in shifted spectrum Fn outside DC.
-
-    Math:
-        (px, py) = argmax_{(x, y): dist(x, y; cx, cy) > exclude_dc_radius} |Fn(y, x)|
-        Returns [(px - cx, py - cy), (-(px - cx), -(py - cy)), ...].
-    """
+    
     rows, cols = Fn.shape
     Y, X = np.mgrid[:rows, :cols]
     cy, cx = rows // 2, cols // 2
@@ -81,30 +72,18 @@ def auto_detect_noise_peaks(
 
 
 def restore(noisy_img: np.ndarray, mask: np.ndarray) -> np.ndarray:
-    """Restore an image by applying a notch-reject mask in the 2D FFT domain.
-
-    Math:
-        I_restored = |IFFT2(ifftshift(fftshift(FFT2(I_noisy)) * mask))|
-    """
+   
     Fn = fft_shifted(noisy_img)
     return apply_mask(Fn, mask)
 
 
 def mse(p: np.ndarray, q: np.ndarray) -> float:
-    """Compute Mean Squared Error between two images.
-
-    Math:
-        MSE = (1 / (H * W)) * sum_{y, x} (p(y, x) - q(y, x))^2
-    """
+    
     return float(np.mean((p - q) ** 2))
 
 
 def psnr(p: np.ndarray, q: np.ndarray) -> float:
-    """Compute Peak Signal-to-Noise Ratio (dB) with max pixel value 255.
-
-    Math:
-        PSNR = 10 * log10(255^2 / MSE)  (inf if MSE == 0)
-    """
+   
     m = mse(p, q)
     if m == 0.0:
         return float("inf")

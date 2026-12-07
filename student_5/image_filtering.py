@@ -18,7 +18,6 @@ from common import DATA_DIR, PLOTS_DIR, ensure_output_dirs
 
 
 def synthetic_image() -> np.ndarray:
-    """Generate a 256x256 fallback synthetic grayscale image."""
     img = np.zeros((256, 256), np.uint8)
     img[64:192, 64:192] = 200
     cv2.circle(img, (128, 128), 40, 80, -1)
@@ -26,11 +25,6 @@ def synthetic_image() -> np.ndarray:
 
 
 def load_image(path: str | Path | None) -> np.ndarray:
-    """Load an image as float64 grayscale.
-
-    Falls back to synthetic_image() if path is None or does not exist.
-    Raises ValueError if an existing file cannot be decoded as an image.
-    """
     if not path or not os.path.exists(path):
         return synthetic_image()
 
@@ -41,33 +35,19 @@ def load_image(path: str | Path | None) -> np.ndarray:
 
 
 def fft_shifted(img: np.ndarray) -> np.ndarray:
-    """Compute the 2D FFT with zero-frequency shifted to the center.
-
-    Math:
-        F(u, v) = fftshift(sum_{y=0}^{H-1} sum_{x=0}^{W-1} I(y, x) * exp(-j * 2 * pi * (u*x/W + v*y/H)))
-    """
+   
     return np.fft.fftshift(np.fft.fft2(img))
 
 
 def log_spectrum(F: np.ndarray) -> np.ndarray:
-    """Compute log-compressed magnitude spectrum for visualization.
-
-    Math:
-        L(u, v) = log(1 + |F(u, v)|)
-    """
+    
     return np.log(1.0 + np.abs(F))
 
 
 def circular_mask(
     shape: tuple[int, int], radius: float, kind: str = "low"
 ) -> np.ndarray:
-    """Create a 2D ideal circular low-pass or high-pass frequency mask.
-
-    Math:
-        D(u, v) = sqrt((u - cx)^2 + (v - cy)^2)
-        H_LP(u, v) = 1 if D(u, v) <= radius else 0
-        H_HP(u, v) = 1 - H_LP(u, v)
-    """
+    
     rows, cols = shape
     Y, X = np.mgrid[:rows, :cols]
     cy, cx = rows // 2, cols // 2
@@ -81,16 +61,13 @@ def circular_mask(
 
 
 def apply_mask(F: np.ndarray, mask: np.ndarray) -> np.ndarray:
-    """Apply a frequency-domain mask to shifted spectrum F and return spatial magnitude.
-
-    Math:
-        I_filt(y, x) = |IFFT2(ifftshift(F * H))|
-    """
+    
+    
     return np.abs(np.fft.ifft2(np.fft.ifftshift(F * mask)))
 
 
 def run(show: bool = True) -> None:
-    """Execute Student 5's 2D Fourier filtering, print key parameters, and save plot."""
+    
     ensure_output_dirs()
     img = load_image(DATA_DIR / "image.png")
     F = fft_shifted(img)

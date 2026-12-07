@@ -5,11 +5,12 @@ from __future__ import annotations
 import cv2
 import numpy as np
 from matplotlib.patches import Circle
-from PyQt5.QtCore import Qt, QThreadPool, QTimer
+from PyQt5.QtCore import Qt, QThreadPool, QTimer, pyqtSignal
 from PyQt5.QtWidgets import (
     QCheckBox,
     QHeaderView,
     QLabel,
+    QPushButton,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
@@ -38,6 +39,8 @@ from gui.ui.widgets import (
 
 class TabStudent6(QWidget):
     """2D notch-reject filtering with drag downscaling, persistent artists, and worker thread."""
+
+    importImageRequested = pyqtSignal()
 
     def __init__(self, img: np.ndarray, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -89,6 +92,10 @@ class TabStudent6(QWidget):
     def _build_ui(self) -> None:
         controls = QVBoxLayout()
 
+        self.btn_import_image = QPushButton("Import Image...")
+        self.btn_import_image.clicked.connect(self.importImageRequested.emit)
+        controls.addWidget(self.btn_import_image)
+
         self.slider_u0 = LabeledSlider("Noise u0", -60, 60, 20, step=1, decimals=0)
         self.slider_v0 = LabeledSlider("Noise v0", -60, 60, 20, step=1, decimals=0)
         self.slider_amp = LabeledSlider("Noise Amplitude", 0, 100, 40, step=1, decimals=0)
@@ -136,7 +143,7 @@ class TabStudent6(QWidget):
             w.sliderReleased.connect(self._flush_full_res)
             controls.addWidget(w)
 
-        controls.insertWidget(4, self.chk_auto)
+        controls.insertWidget(5, self.chk_auto)
         controls.addWidget(self.lbl_detect_match)
         controls.addSpacing(4)
         controls.addWidget(self.table)

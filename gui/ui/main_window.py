@@ -10,7 +10,9 @@ from PyQt5.QtWidgets import (
     QFileDialog,
     QMainWindow,
     QMessageBox,
+    QPushButton,
     QTabWidget,
+    QToolBar,
 )
 
 from student_3.audio_analysis import (
@@ -46,6 +48,7 @@ class MainWindow(QMainWindow):
         self._load_initial_assets()
         self._build_tabs()
         self._build_menu()
+        self._build_toolbar()
         self._update_status_bar()
         self._apply_theme(dark=True)
 
@@ -93,6 +96,10 @@ class MainWindow(QMainWindow):
         self.tab3.audioProcessed.connect(
             lambda _clean, noisy, fs, _f_int, det: self.tab4.set_data(noisy, fs, det)
         )
+        self.tab3.importAudioRequested.connect(self._open_audio)
+        self.tab4.importAudioRequested.connect(self._open_audio)
+        self.tab5.importImageRequested.connect(self._open_image)
+        self.tab6.importImageRequested.connect(self._open_image)
 
         self.tabs.addTab(self.tab1, "1 - DTFT")
         self.tabs.addTab(self.tab2, "2 - Convolution")
@@ -139,6 +146,23 @@ class MainWindow(QMainWindow):
         act_about.triggered.connect(self._show_about)
         help_menu.addAction(act_about)
 
+    def _build_toolbar(self) -> None:
+        toolbar = QToolBar("Media Import", self)
+        toolbar.setMovable(False)
+        self.addToolBar(toolbar)
+
+        self.btn_toolbar_audio = QPushButton("Import Audio (.wav)...")
+        self.btn_toolbar_audio.setToolTip("Load a custom WAV audio file for Tabs 3 & 4")
+        self.btn_toolbar_audio.clicked.connect(self._open_audio)
+
+        self.btn_toolbar_image = QPushButton("Import Image...")
+        self.btn_toolbar_image.setToolTip("Load a custom image file (PNG/JPG/BMP/TIF) for Tabs 5 & 6")
+        self.btn_toolbar_image.clicked.connect(self._open_image)
+
+        toolbar.addWidget(self.btn_toolbar_audio)
+        toolbar.addSeparator()
+        toolbar.addWidget(self.btn_toolbar_image)
+
     def _open_audio(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
             self, "Open Audio File", "", "WAV Files (*.wav);;All Files (*)"
@@ -160,6 +184,8 @@ class MainWindow(QMainWindow):
             self._audio_name = "synthetic (fallback)"
 
         self.tab3.set_audio(self._audio, self._fs)
+        if self.tabs.currentWidget() not in (self.tab3, self.tab4):
+            self.tabs.setCurrentWidget(self.tab3)
         self._update_status_bar()
 
     def _open_image(self) -> None:
@@ -187,6 +213,8 @@ class MainWindow(QMainWindow):
 
         self.tab5.set_image(self._img)
         self.tab6.set_image(self._img)
+        if self.tabs.currentWidget() not in (self.tab5, self.tab6):
+            self.tabs.setCurrentWidget(self.tab5)
         self._update_status_bar()
 
     def _save_current_figure(self) -> None:

@@ -5,10 +5,11 @@ from __future__ import annotations
 import cv2
 import numpy as np
 from matplotlib.patches import Circle
-from PyQt5.QtCore import QThreadPool, QTimer
+from PyQt5.QtCore import QThreadPool, QTimer, pyqtSignal
 from PyQt5.QtWidgets import (
     QButtonGroup,
     QLabel,
+    QPushButton,
     QRadioButton,
     QVBoxLayout,
     QWidget,
@@ -28,6 +29,8 @@ from gui.ui.widgets import (
 
 class TabStudent5(QWidget):
     """2D FFT circular LPF/HPF with cached FFT/distance grid, drag downscaling, and worker thread."""
+
+    importImageRequested = pyqtSignal()
 
     def __init__(self, img: np.ndarray, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -87,6 +90,10 @@ class TabStudent5(QWidget):
 
     def _build_ui(self) -> None:
         controls = QVBoxLayout()
+
+        self.btn_import_image = QPushButton("Import Image...")
+        self.btn_import_image.clicked.connect(self.importImageRequested.emit)
+        controls.addWidget(self.btn_import_image)
 
         max_r = max(10, min(self._img.shape) // 2)
         self.slider_radius = LabeledSlider(

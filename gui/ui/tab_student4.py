@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
-from PyQt5.QtCore import QThreadPool, QTimer
+from PyQt5.QtCore import QThreadPool, QTimer, pyqtSignal
 from PyQt5.QtWidgets import (
     QDoubleSpinBox,
     QFileDialog,
@@ -38,6 +38,8 @@ from gui.ui.widgets import (
 
 class TabStudent4(QWidget):
     """Second-order IIR notch filter with cached noisy spectrum, persistent artists, and worker thread."""
+
+    importAudioRequested = pyqtSignal()
 
     def __init__(
         self,
@@ -80,6 +82,10 @@ class TabStudent4(QWidget):
 
     def _build_ui(self) -> None:
         controls = QVBoxLayout()
+
+        self.btn_import_audio = QPushButton("Import Audio (.wav)...")
+        self.btn_import_audio.clicked.connect(self.importAudioRequested.emit)
+        controls.addWidget(self.btn_import_audio)
 
         controls.addWidget(QLabel("Notch Frequency (Hz):"))
         freq_row = QHBoxLayout()

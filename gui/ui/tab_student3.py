@@ -32,6 +32,7 @@ class TabStudent3(QWidget):
     """Audio waveform/spectrum/spectrogram analysis with cached clean spectrum and worker thread."""
 
     audioProcessed = pyqtSignal(object, object, int, float, float)
+    importAudioRequested = pyqtSignal()
 
     def __init__(
         self, audio: np.ndarray, fs: int, parent: QWidget | None = None
@@ -79,6 +80,10 @@ class TabStudent3(QWidget):
 
     def _build_ui(self) -> None:
         controls = QVBoxLayout()
+
+        self.btn_import_audio = QPushButton("Import Audio (.wav)...")
+        self.btn_import_audio.clicked.connect(self.importAudioRequested.emit)
+        controls.addWidget(self.btn_import_audio)
 
         controls.addWidget(QLabel("Interference Frequency (Hz):"))
         freq_row = QHBoxLayout()
